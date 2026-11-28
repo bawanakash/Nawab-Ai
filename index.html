@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NAWAB AI — Bilingual</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#09090b" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --glass: rgba(24, 24, 27, 0.72);
+      --gold: #f5c542;
+      --gold-glow: rgba(245, 197, 66, 0.45);
+      --text: #fafafa;
+      --muted: #a1a1aa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #1c1917 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(245, 197, 66, 0.25);
+      border-radius: 24px;
+      padding: 24px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+      text-align: center;
+    }
+    h1 { color: var(--gold); letter-spacing: 3px; font-size: 1.8rem; margin-bottom: 8px; }
+    p { color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin-bottom: 16px; }
+    .terms-box {
+      background: rgba(0,0,0,0.45);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 12px;
+      height: 150px;
+      overflow-y: auto;
+      text-align: left;
+      font-size: 0.8rem;
+      color: #d4d4d8;
+      margin-bottom: 14px;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 197, 66, 0.3);
+      background: rgba(0,0,0,0.5);
+      color: var(--text);
+      margin-bottom: 12px;
+      outline: none;
+      text-align: center;
+      letter-spacing: 2px;
+      font-size: 1rem;
+    }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f5c542, #ca8a04);
+      color: #09090b;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 0 20px var(--gold-glow);
+      transition: transform 0.2s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid rgba(245, 197, 66, 0.4);
+      color: var(--gold);
+      box-shadow: none;
+      margin-top: 10px;
+    }
+    .lang-pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(245, 197, 66, 0.14);
+      border: 1px solid rgba(245, 197, 66, 0.4);
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .orb-wrap { position: relative; width: 150px; height: 150px; margin: 18px auto; display: flex; align-items: center; justify-content: center; }
+    .orb {
+      width: 110px; height: 110px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fde047, #b45309);
+      box-shadow: 0 0 35px var(--gold-glow);
+      transition: all 0.3s ease;
+    }
+    .orb.listening { animation: pulse 1.6s infinite ease-in-out; }
+    .orb.awake { transform: scale(1.18); box-shadow: 0 0 60px #f5c542; }
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.96); box-shadow: 0 0 25px var(--gold-glow); }
+      50% { transform: scale(1.06); box-shadow: 0 0 48px var(--gold-glow); }
+    }
+    .status { font-weight: 600; color: var(--gold); margin-bottom: 8px; text-transform: uppercase; font-size: 0.82rem; letter-spacing: 1.5px; }
+    .transcript { min-height: 52px; font-size: 0.95rem; color: #e4e4e7; margin-bottom: 14px; line-height: 1.4; }
+    .hidden { display: none !important; }
+
+    #stealthScreen {
+      position: fixed; inset: 0; background: #000000; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #27272a; user-select: none;
+    }
+    #stealthScreen span { font-size: 0.75rem; letter-spacing: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- STEP 1: LEGAL & PERMISSIONS GATE -->
+  <div id="legalView" class="card">
+    <h1>NAWAB</h1>
+    <p>Legal Agreement & System Permissions</p>
+    <div class="terms-box">
+      <strong>Terms & Conditions & Privacy Disclosure:</strong><br><br>
+      1. <b>Bilingual Microphone Access:</b> Nawab listens locally via browser Speech Recognition for "Nawab" or "நவாப்" in English and Tamil.<br>
+      2. <b>AI Processing:</b> Spoken commands after activation are processed by Google's Gemini API for intelligent, emotional replies in Tamil and English.<br>
+      3. <b>Screen Wake Lock:</b> Keeps your screen active in Stealth Mode so the browser does not stop listening.<br>
+      4. <b>Voice PIN:</b> Your custom voice unlock PIN is saved locally on your device.
+    </div>
+    <input type="text" id="pinInput" maxlength="6" placeholder="Set Voice PIN (e.g., 1234)" />
+    <label style="display:flex; gap:8px; align-items:center; font-size:0.82rem; color:#d4d4d8; margin-bottom:14px; text-align:left;">
+      <input type="checkbox" id="agreeCheck" /> I accept the Terms & Conditions and grant required permissions.
+    </label>
+    <button class="btn" onclick="completeSetup()">Agree & Grant All Permissions</button>
+  </div>
+
+  <!-- STEP 2: MAIN NAWAB ASSISTANT UI -->
+  <div id="mainView" class="card hidden">
+    <h1>NAWAB</h1>
+    <button id="langToggleBtn" class="lang-pill" onclick="toggleMicLang()">Mic Mode: English + Tanglish (EN-IN)</button>
+    <div id="statusText" class="status">Standby — Say "Nawab"</div>
+    <div class="orb-wrap">
+      <div id="orb" class="orb listening"></div>
+    </div>
+    <div id="transcriptBox" class="transcript">Say "Nawab" or "நவாப்" to wake me up...</div>
+    <button class="btn" onclick="enterStealthLock()">Stealth Lock Screen</button>
+    <button class="btn btn-outline" onclick="resetSetup()">Reset PIN & Permissions</button>
+  </div>
+
+  <!-- STEALTH BLACK SCREEN -->
+  <div id="stealthScreen" class="hidden">
+    <span id="stealthHint">SCREEN LOCKED • SAY "NAWAB"</span>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+    const GEMINI_API_KEY = "AQ.Ab8RN6KZLUR16aVTug6BVTuADkXq8hexTZAxMR3CcwxiBnlDAA";
+
+    let wakeLock = null;
+    let recognition = null;
+    let micLang = 'en-IN'; // 'en-IN' captures English + Tanglish; 'ta-IN' captures Tamil script
+    let isAwake = false;
+    let awaitingPin = false;
+    let isLocked = false;
+    let chatHistory = [];
+    let availableVoices = [];
+
+    // Preload speech synthesis voices for Tamil and Indian English
+    function loadVoices() {
+      availableVoices = window.speechSynthesis.getVoices();
+    }
+    loadVoices();
+    if (window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    window.onload = () => {
+      if (localStorage.getItem('nawab_agreed') === 'true' && localStorage.getItem('nawab_pin')) {
+        showMain();
+      }
+    };
+
+    async function completeSetup() {
+      const pin = document.getElementById('pinInput').value.trim();
+      const agreed = document.getElementById('agreeCheck').checked;
+
+      if (!agreed) return alert('Please check the Terms & Conditions box first.');
+      if (!pin) return alert('Please set a numeric Voice Unlock PIN.');
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(t => t.stop());
+
+        if ('Notification' in window) await Notification.requestPermission();
+        await requestWakeLock();
+
+        localStorage.setItem('nawab_agreed', 'true');
+        localStorage.setItem('nawab_pin', pin);
+        showMain();
+      } catch (err) {
+        alert('Permission error: ' + err.message + '. Please allow microphone access.');
+      }
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch (e) { console.log('WakeLock unavailable:', e); }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') requestWakeLock();
+    });
+
+    function showMain() {
+      document.getElementById('legalView').classList.add('hidden');
+      document.getElementById('mainView').classList.remove('hidden');
+      startListening();
+      speak("Nawab online and ready, boss.", "confident", "en-IN");
+    }
+
+    function resetSetup() {
+      localStorage.clear();
+      location.reload();
+    }
+
+    function toggleMicLang() {
+      micLang = micLang === 'en-IN' ? 'ta-IN' : 'en-IN';
+      document.getElementById('langToggleBtn').innerText =
+        micLang === 'en-IN'
+          ? 'Mic Mode: English + Tanglish (EN-IN)'
+          : 'Mic Mode: தமிழ் (TA-IN)';
+
+      if (recognition) {
+        recognition.lang = micLang;
+        try { recognition.stop(); } catch (e) {} // onend restarts it automatically with new lang
+      }
+      speak(
+        micLang === 'ta-IN' ? "தமிழ் மைக்ரோஃபோன் தயார் பாஸ்." : "Switched to English and Tanglish mode, boss.",
+        "calm",
+        micLang
+      );
+    }
+
+    function enterStealthLock() {
+      isLocked = true;
+      isAwake = false;
+      awaitingPin = false;
+      document.getElementById('stealthScreen').classList.remove('hidden');
+      document.getElementById('stealthHint').innerText = 'SCREEN LOCKED • SAY "NAWAB"';
+      speak("Screen locked. Call my name whenever you need me.", "calm", "en-IN");
+    }
+
+    function unlockStealthScreen() {
+      isLocked = false;
+      awaitingPin = false;
+      document.getElementById('stealthScreen').classList.add('hidden');
+      setStatus('Unlocked — Listening');
+      speak("Screen unlocked! Welcome back, boss.", "excited", "en-IN");
+    }
+
+    function setStatus(text, awake = false) {
+      document.getElementById('statusText').innerText = text;
+      const orb = document.getElementById('orb');
+      if (awake) orb.classList.add('awake');
+      else orb.classList.remove('awake');
+    }
+
+    function startListening() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return alert('Speech Recognition not supported. Use Google Chrome on Android.');
+
+      recognition = new SpeechRec();
+      recognition.lang = micLang;
+      recognition.continuous = true;
+      recognition.interimResults = false;
+
+      recognition.onresult = async (event) => {
+        const last = event.results.length - 1;
+        const text = event.results[last][0].transcript.trim();
+        const lower = text.toLowerCase();
+        document.getElementById('transcriptBox').innerText = `"${text}"`;
+
+        // Bilingual Wake Word Check ("Nawab" or "நவாப்")
+        const hasWakeWord = lower.includes('nawab') || text.includes('நவாப்');
+        if (!isAwake && hasWakeWord) {
+          isAwake = true;
+          setStatus('Awake — Speak Command', true);
+          const afterWake = text.replace(/nawab|நவாப்/gi, '').trim();
+          if (afterWake.length > 2) {
+            await handleCommand(afterWake);
+          } else {
+            if (isLocked) document.getElementById('stealthHint').innerText = 'NAWAB LISTENING...';
+            const isTamil = /[\u0B80-\u0BFF]/.test(text);
+            speak(
+              isTamil ? "சொல்லுங்க பாஸ், நான் கேட்கிறேன்!" : "Yes boss, I'm listening!",
+              "excited",
+              isTamil ? "ta-IN" : "en-IN"
+            );
+          }
+          return;
+        }
+
+        if (isAwake) {
+          await handleCommand(text);
+        }
+      };
+
+      recognition.onend = () => {
+        try {
+          recognition.lang = micLang;
+          recognition.start();
+        } catch (e) {}
+      };
+
+      recognition.start();
+    }
+
+    async function handleCommand(command) {
+      const lower = command.toLowerCase();
+      const savedPin = localStorage.getItem('nawab_pin');
+
+      // PIN Verification
+      if (awaitingPin) {
+        const spokenDigits = lower.replace(/\D/g, '');
+        if (spokenDigits === savedPin || lower.includes(savedPin)) {
+          unlockStealthScreen();
+        } else {
+          speak("Incorrect password. Please say your PIN again.", "serious", "en-IN");
+        }
+        return;
+      }
+
+      // Bilingual Lock Command
+      if (lower.includes('lock the screen') || lower.includes('lock screen') || lower.includes('screen lock') || command.includes('பூட்டு')) {
+        enterStealthLock();
+        return;
+      }
+
+      // Bilingual Unlock Command
+      if (lower.includes('open the screen') || lower.includes('unlock screen') || lower.includes('open screen') || lower.includes('screen open') || command.includes('திரையை திற')) {
+        if (!isLocked) {
+          speak("Your screen is already open, boss.", "witty", "en-IN");
+          return;
+        }
+        awaitingPin = true;
+        document.getElementById('stealthHint').innerText = 'SAY YOUR PASSWORD / PIN';
+        speak("Please tell me your password to unlock the screen.", "serious", "en-IN");
+        return;
+      }
+
+      setStatus('Thinking...', true);
+      await askGemini(command);
+    }
+
+    async function askGemini(userText) {
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
+
+      chatHistory.push({ role: "user", parts: [{ text: userText }] });
+      if (chatHistory.length > 8) chatHistory = chatHistory.slice(-8);
+
+      const systemPrompt = `You are Nawab, a loyal, witty, emotionally expressive AI assistant fluent in English, Tamil, and Tanglish (Tamil-English mix).
+Rules:
+1. Understand the user whether they speak in English, Tamil script, or Tanglish.
+2. Reply in the SAME language the user used:
+   - If the user speaks Tamil or Tanglish, reply in natural conversational Tamil script (set "lang": "ta-IN").
+   - If the user speaks English, reply in natural English (set "lang": "en-IN").
+3. Keep replies concise (under 2 sentences) for clear voice playback.
+4. Respond ONLY with valid JSON: {"emotion":"excited|calm|witty|serious","lang":"ta-IN|en-IN","reply":"your response"}`;
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': GEMINI_API_KEY
+          },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: chatHistory,
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'API Error');
+
+        const rawReply = data.candidates[0].content.parts[0].text;
+        const parsed = JSON.parse(rawReply);
+
+        chatHistory.push({ role: "model", parts: [{ text: parsed.reply }] });
+        document.getElementById('transcriptBox').innerText = parsed.reply;
+        setStatus('Awake — Speak Command', true);
+        speak(parsed.reply, parsed.emotion, parsed.lang || 'en-IN');
+      } catch (err) {
+        setStatus('Connection Error', false);
+        speak("I had trouble connecting to my brain. Check your internet connection.", "serious", "en-IN");
+      }
+    }
+
+    function speak(text, emotion = "calm", lang = "en-IN") {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+
+      // Auto-detect Tamil script as a fallback if lang tag isn't set
+      const hasTamilChars = /[\u0B80-\u0BFF]/.test(text);
+      const targetLang = hasTamilChars ? 'ta-IN' : lang;
+      utter.lang = targetLang;
+
+      // Pick matching Tamil or Indian English voice if installed on Android
+      const matchedVoice = availableVoices.find(v => v.lang.toLowerCase().includes(targetLang.toLowerCase()))
+        || availableVoices.find(v => v.lang.toLowerCase().startsWith(targetLang.split('-')[0]));
+      if (matchedVoice) utter.voice = matchedVoice;
+
+      if (emotion === "excited") { utter.pitch = 1.2; utter.rate = 1.1; }
+      else if (emotion === "witty") { utter.pitch = 1.12; utter.rate = 1.04; }
+      else if (emotion === "serious") { utter.pitch = 0.9; utter.rate = 0.94; }
+      else { utter.pitch = 1.0; utter.rate = 1.0; }
+
+      window.speechSynthesis.speak(utter);
+    }
+  </script>
+</body>
+</html>
